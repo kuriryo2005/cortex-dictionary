@@ -193,7 +193,8 @@ export default function App() {
     "home" | "detail" | "flashcards" | "map" | "wordbook"
   >("home");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [dictionaryMode, setDictionaryMode] = useState<DictionaryMode>(DictionaryMode.GENERAL);
+  // 既定は学術。一般モードで一般語を引いた新規登録者は、違いが見えずに戻ってこなかった
+  const [dictionaryMode, setDictionaryMode] = useState<DictionaryMode>(DictionaryMode.ACADEMIC);
   /** サイドバーに描画する件数。全件を一度に DOM へ出さない（実装仕様書 F2-c）。 */
   const [visibleCount, setVisibleCount] = useState(SIDEBAR_PAGE_SIZE);
   const [suggestions, setSuggestions] = useState<SavedWord[]>([]);
