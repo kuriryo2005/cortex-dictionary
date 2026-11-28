@@ -18,22 +18,23 @@ import { motion } from "motion/react";
 import { Search } from "lucide-react";
 
 /**
- * 収録済みであることを確認した語（2026-09-20 時点）。
- * 論文や技術文書で繰り返し出会う、意味を曖昧なまま流しがちな語を選んでいる。
+ * トップの「論文で意味が変わる英単語」（featuredWords.json）のうち、学術モードの収録内容に
+ * 分野の意味が入っていることを本番で確かめた語（2026-11-29 時点）。
+ * 既定が学術モードなので、学術のキャッシュに無い語や、学術の意味が欠けている語
+ * （strain / yield / moment / bias など）は並べない。
  */
 const SUGGESTIONS = [
-  "threshold",
-  "arbitrary",
+  "stress",
+  "significant",
+  "power",
   "robust",
-  "inherent",
-  "subtle",
-  "ambiguous",
-  "coherent",
-  "rigorous",
-  "nuance",
-  "trivial",
-  "empirical",
-  "converge",
+  "confound",
+  "solution",
+  "culture",
+  "medium",
+  "precision",
+  "correlation",
+  "regression",
 ];
 
 interface Props {
