@@ -12,6 +12,7 @@ import { buildQueue } from "../src/hooks/useReviewSession.js";
 import { formatPhonetic } from "../src/lib/tts.js";
 import { applyFilter, collectTags, dedupeTags, isFilterActive } from "../src/lib/filter.js";
 import { computeDeckProgress, computeStats, nextStreak } from "../src/lib/stats.js";
+import { toWord, toBubble } from "../extension/bubble.js";
 import { Deck, DictionaryMode, ReviewRating, SavedWord } from "../src/types.js";
 
 let passed = 0;
@@ -273,6 +274,19 @@ section("computeDeckProgress — デッキ別の定着");
   check("期限内の割合", Math.abs(rows[0].retained - 0.5) < 1e-9, rows[0].retained);
   check("未分類の行は deck が null", rows[1].deck === null);
   check("デッキが空でも落ちない", computeDeckProgress([], [deck], now)[0].total === 0);
+}
+
+section("Chrome 拡張の吹き出し（extension/bubble.js）");
+{
+  check("前後の記号を落として小文字にする", toWord(" “Stress,” ") === "stress");
+  check("英単語でない選択は API を叩かない", toWord("応力") === null && toWord("a") === null);
+  const ctx = [1, 2, 3, 4].map((i) => ({ field: `f${i}`, context: `c${i}` }));
+  const hit = toBubble("stress", { found: true, word: "stress", meaning: "応力", specializedContexts: ctx });
+  check("収録語は分野を3件までに絞る", hit.items.length === 3 && hit.items[2].field === "f3", hit.items);
+  check("収録語は単語ページを開く", hit.href.endsWith("/w/stress?utm_source=extension") && hit.label === "Cortex で開く", hit.href);
+  const miss = toBubble("zzqxv", { found: false, word: "zzqxv" });
+  check("未収録語は調べるリンクだけ", miss.items.length === 0 && miss.href.endsWith("/?w=zzqxv&utm_source=extension") && miss.label === "Cortex で調べる", miss);
+  check("通信失敗も調べるリンクに倒す", toBubble("strain", null).label === "Cortex で調べる");
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);
