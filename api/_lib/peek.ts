@@ -23,6 +23,7 @@
 import firebaseConfig from "../../firebase-applet-config.json" with { type: "json" };
 import { getServiceAccessToken } from "./googleAuth.js";
 import { jsonResponse, errorResponse } from "./handler.js";
+import { withSenseOverrides } from "./senseOverrides.js";
 
 
 const DB_PATH = `projects/${firebaseConfig.projectId}/databases/${firebaseConfig.firestoreDatabaseId}`;
@@ -114,7 +115,7 @@ export async function peek(request: Request): Promise<Response> {
         word: String(fromValue(f.word) ?? word),
         meaning: clip(fromValue(f.meaning), 200),
         phonetic: clip(fromValue(f.phonetic), 60),
-        specializedContexts: contexts
+        specializedContexts: withSenseOverrides(word, contexts)
           .filter((c) => c && c.field && c.context)
           .slice(0, 3)
           .map((c) => ({ field: clip(c.field, 40), context: clip(c.context, 160) })),

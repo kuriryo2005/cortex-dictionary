@@ -13,6 +13,7 @@ import { formatPhonetic } from "../src/lib/tts.js";
 import { applyFilter, collectTags, dedupeTags, isFilterActive } from "../src/lib/filter.js";
 import { computeDeckProgress, computeStats, nextStreak } from "../src/lib/stats.js";
 import { toWord, toBubble } from "../extension/bubble.js";
+import { withSenseOverrides } from "../api/_lib/senseOverrides.js";
 import { Deck, DictionaryMode, ReviewRating, SavedWord } from "../src/types.js";
 
 let passed = 0;
@@ -287,6 +288,17 @@ section("Chrome 拡張の吹き出し（extension/bubble.js）");
   const miss = toBubble("zzqxv", { found: false, word: "zzqxv" });
   check("未収録語は調べるリンクだけ", miss.items.length === 0 && miss.href.endsWith("/?w=zzqxv&utm_source=extension") && miss.label === "Cortex で調べる", miss);
   check("通信失敗も調べるリンクに倒す", toBubble("strain", null).label === "Cortex で調べる");
+}
+
+section("学術の意味の上書き表（api/_lib/senseOverrides.ts）");
+{
+  const cached = [{ field: "Physics", context: "momentum の語源" }, { field: "Finance", context: "利回り" }];
+  const moment = withSenseOverrides("moment", cached);
+  check("同じ分野は上書き表で置き換える", moment[0].context?.includes("力のモーメント") === true && moment.filter((c) => c.field === "Physics").length === 1, moment);
+  const y = withSenseOverrides("Yield", cached);
+  check("上書きは先頭に入り既存の別分野は残る", y[0].context?.startsWith("降伏") === true && y.some((c) => c.field === "Finance"), y);
+  check("上書き表に無い語はそのまま", withSenseOverrides("stress", cached) === cached);
+  check("プロトタイプのキーは拾わない", withSenseOverrides("constructor", cached) === cached);
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);

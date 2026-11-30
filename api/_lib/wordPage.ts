@@ -28,6 +28,7 @@ import wordIndex from "./wordIndex.json" with { type: "json" };
 import featuredWords from "./featuredWords.json" with { type: "json" };
 import ogCards from "./ogCards.json" with { type: "json" };
 import { getServiceAccessToken } from "./googleAuth.js";
+import { withSenseOverrides } from "./senseOverrides.js";
 
 const SITE = "https://lexi-log-puce.vercel.app";
 const DB_PATH = `projects/${firebaseConfig.projectId}/databases/${firebaseConfig.firestoreDatabaseId}`;
@@ -265,6 +266,7 @@ export async function renderWordPage(request: Request): Promise<Response> {
       console.warn("[wordPage] aca fallback failed", e);
     }
   }
+  contexts = withSenseOverrides(word, contexts);
 
   const title = str(d.word) || word;
   const meaning = str(d.meaning);
