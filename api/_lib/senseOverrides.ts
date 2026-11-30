@@ -5,6 +5,7 @@
  * 欠けていても書き換えられない。トップのワンタップ例（strain / yield / moment）が
  * 学術モードで「ひずみ」「降伏」「力のモーメント」を出さないままだったので、
  * 読み出す側で先頭に差し込む。同じ分野の既存の用法はこちらで置き換える。
+ * キャッシュに語がある時だけ効く（未収録の語は found:false のままで、ここは通らない）。
  */
 
 type Context = { field?: string; context?: string };
@@ -24,7 +25,9 @@ const SENSE_OVERRIDES: Record<string, { field: string; context: string }[]> = {
 
 /** 上書き表にある語なら、その分野の用法を先頭に置いて返す。無い語はそのまま。 */
 export function withSenseOverrides<T extends Context>(word: string, contexts: T[]): (T | { field: string; context: string })[] {
-  const add = SENSE_OVERRIDES[word.toLowerCase()];
+  const w = word.toLowerCase();
+  // "constructor" などプロトタイプのキーを拾わない
+  const add = Object.hasOwn(SENSE_OVERRIDES, w) ? SENSE_OVERRIDES[w] : undefined;
   if (!add) return contexts;
   return [...add, ...contexts.filter((c) => !add.some((a) => a.field === c?.field))];
 }

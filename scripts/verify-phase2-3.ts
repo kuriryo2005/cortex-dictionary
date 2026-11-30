@@ -298,6 +298,7 @@ section("学術の意味の上書き表（api/_lib/senseOverrides.ts）");
   const y = withSenseOverrides("Yield", cached);
   check("上書きは先頭に入り既存の別分野は残る", y[0].context?.startsWith("降伏") === true && y.some((c) => c.field === "Finance"), y);
   check("上書き表に無い語はそのまま", withSenseOverrides("stress", cached) === cached);
+  check("プロトタイプのキーは拾わない", withSenseOverrides("constructor", cached) === cached);
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);
