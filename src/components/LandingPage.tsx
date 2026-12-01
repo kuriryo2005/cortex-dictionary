@@ -179,6 +179,12 @@ export const LandingPage: React.FC<Props> = ({ onLogin }) => {
             </p>
           )}
 
+          {/*
+            試し引きはログインボタンより上に置く。375px で入力欄が画面の下端にあり、
+            スクロールしないと見えなかった（利用分析 2026-11-29）。
+          */}
+          <GuestPeek onLogin={onLogin} />
+
           <div className="mt-10 flex flex-wrap items-center gap-4">
             <LoginButton />
             <span className="text-xs text-[#8A9199]">無料で30語まで保存できます / 登録は Google アカウントだけ</span>
@@ -194,7 +200,6 @@ export const LandingPage: React.FC<Props> = ({ onLogin }) => {
               </>
             )}
           </p>
-          <GuestPeek onLogin={onLogin} />
         </motion.header>
 
         {/* 語彙マップの見本。このアプリで一番伝わるものを、登録前に見せる */}
