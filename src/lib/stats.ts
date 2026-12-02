@@ -129,3 +129,21 @@ export function nextStreak(stats: UserStats | null, now = new Date()): UserStats
     updatedAt: Date.now(),
   };
 }
+
+/**
+ * 再訪の復帰口に出す「前に保存した語」（最大3つ）。
+ * 保存の新しい順。意味は分野別の解説の先頭を優先し、無ければ一般の意味。
+ */
+export function pickResume(words: SavedWord[], limit = 3): { word: string; line: string; href: string }[] {
+  return [...words]
+    .sort((a, b) => b.timestamp - a.timestamp)
+    .slice(0, limit)
+    .map((w) => {
+      const sc = w.specializedContexts?.[0];
+      return {
+        word: w.word,
+        line: sc?.context ? `${sc.field}: ${sc.context}` : w.meaning,
+        href: `/w/${encodeURIComponent(w.word)}?utm_source=resume`,
+      };
+    });
+}

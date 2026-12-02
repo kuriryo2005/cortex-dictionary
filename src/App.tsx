@@ -1275,6 +1275,7 @@ const handleSearch = async (e?: React.FormEvent, overrideQuery?: string) => {
             <motion.div key="home" {...VIEW_MOTION}>
               <Dashboard
                 words={filteredWords}
+                allWords={savedWords}
                 decks={decks.decks}
                 stats={userStats}
                 enriching={enriching}
