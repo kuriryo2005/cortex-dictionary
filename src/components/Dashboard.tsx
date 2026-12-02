@@ -12,12 +12,14 @@ import React from "react";
 import { motion } from "motion/react";
 import { Check, Loader2 } from "lucide-react";
 import { Deck, SavedWord, UserStats } from "../types";
-import { computeDeckProgress, computeStats } from "../lib/stats";
+import { computeDeckProgress, computeStats, pickResume } from "../lib/stats";
 import type { DailyCycle, StageKey } from "../lib/cycle";
 import { countAgain } from "../lib/srs";
 
 interface Props {
   words: SavedWord[];
+  /** 絞り込み前の全保存語。復帰口のカードはデッキ絞り込みに関係なく出す */
+  allWords: SavedWord[];
   decks: Deck[];
   stats: UserStats | null;
   enriching: { remaining: number; running: boolean };
@@ -186,6 +188,7 @@ const Metric: React.FC<{
 
 export const Dashboard: React.FC<Props> = ({
   words,
+  allWords,
   decks,
   stats,
   enriching,
@@ -199,6 +202,7 @@ export const Dashboard: React.FC<Props> = ({
   const s = computeStats(words);
   const progress = computeDeckProgress(words, decks);
   const maxDaily = Math.max(1, ...s.weekly.map((d) => d.count));
+  const resume = pickResume(allWords);
 
   if (words.length === 0) {
     return (
@@ -232,6 +236,27 @@ export const Dashboard: React.FC<Props> = ({
           {s.total} 語を管理中 · 今週 {s.addedThisWeek} 語追加
         </p>
       </div>
+
+      {/* 再訪の復帰口。前に保存した語から公開ページへ戻す（utm_source=resume で計測） */}
+      {resume.length > 0 && (
+        <section className="section">
+          <h3 className="section-label">前に保存した語</h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {resume.map((r) => (
+              <a
+                key={r.word}
+                href={r.href}
+                className="group block min-h-11 p-4 border border-[#EAECEF] hover:border-[#1A1C1E] transition-colors"
+              >
+                <span className="block text-sm font-bold text-[#1A1C1E] group-hover:text-[#2A5CFF] transition-colors">
+                  {r.word}
+                </span>
+                <span className="block mt-1 text-[11px] text-[#656E77] truncate">{r.line}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
 
       {enriching.remaining > 0 && (
         <p className="mb-10 pl-4 border-l-2 border-[#2A5CFF] text-xs text-[#656E77] flex items-center gap-2">

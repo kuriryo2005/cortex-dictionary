@@ -11,7 +11,7 @@ import { normalizeWord, normalizeExamples } from "../src/lib/normalize.js";
 import { buildQueue } from "../src/hooks/useReviewSession.js";
 import { formatPhonetic } from "../src/lib/tts.js";
 import { applyFilter, collectTags, dedupeTags, isFilterActive } from "../src/lib/filter.js";
-import { computeDeckProgress, computeStats, nextStreak } from "../src/lib/stats.js";
+import { computeDeckProgress, computeStats, nextStreak, pickResume } from "../src/lib/stats.js";
 import { toWord, toBubble } from "../extension/bubble.js";
 import { withSenseOverrides } from "../api/_lib/senseOverrides.js";
 import { Deck, DictionaryMode, ReviewRating, SavedWord } from "../src/types.js";
@@ -275,6 +275,22 @@ section("computeDeckProgress — デッキ別の定着");
   check("期限内の割合", Math.abs(rows[0].retained - 0.5) < 1e-9, rows[0].retained);
   check("未分類の行は deck が null", rows[1].deck === null);
   check("デッキが空でも落ちない", computeDeckProgress([], [deck], now)[0].total === 0);
+}
+
+section("pickResume — 再訪の復帰口（前に保存した語）");
+{
+  const words = [
+    word("old", { timestamp: now - 3 * DAY }),
+    word("strain", { timestamp: now, specializedContexts: [{ field: "材料力学", context: "ひずみ" }] }),
+    word("yield", { timestamp: now - DAY }),
+    word("mid", { timestamp: now - 2 * DAY }),
+  ];
+  const r = pickResume(words);
+  check("新しい順に最大3つ", r.map((x) => x.word).join() === "strain,yield,mid", r);
+  check("分野別の意味を優先", r[0].line === "材料力学: ひずみ", r[0]);
+  check("分野別が無ければ一般の意味", r[1].line === "yield の意味", r[1]);
+  check("リンクに utm_source=resume", r[0].href === "/w/strain?utm_source=resume", r[0]);
+  check("保存0語なら空", pickResume([]).length === 0);
 }
 
 section("Chrome 拡張の吹き出し（extension/bubble.js）");
